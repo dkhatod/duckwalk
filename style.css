@@ -1,6 +1,6 @@
  :root {
-  --paper: #f7f8f3;
-  --surface: #fffdf8;
+  --paper: #fff;
+  --surface: #fff;
   --ink: #203732;
   --muted: #4c625a;
   --soft: #e8eee7;
@@ -138,42 +138,24 @@ body { background: var(--paper); }
 .bar div { background: #91b6a8; }
 .bar.peak div { background: var(--pond); }
 
-/* Paper and reed ink, with pigment reserved for the water. */
+/* Solid backgrounds keep text readable across the app. */
 .app-header, .bottom-nav { background: var(--paper); }
 .wordmark .duck-logo, .app-brand .duck-logo { color: var(--brand); }
 .wordmark .dot, .app-brand .dot { color: inherit; }
 .bottom-nav a.active::before, .status-dot { background: var(--action); }
 .explore-list .activity-card[data-activity-type] { padding-block: 14px; }
-.detail-section.current-report {
-  position: relative;
-  isolation: isolate;
-  background: transparent;
-  border: 0;
-  margin: 0 -8px 10px;
-  padding: 16px 14px;
-}
-.current-report::before, .current-report::after {
-  content: "";
-  position: absolute;
-  pointer-events: none;
-  z-index: -1;
-}
-.current-report::before {
-  inset: 0 -4px -5px;
-  border-radius: 29% 12% 24% 8% / 10% 20% 12% 18%;
-  background: radial-gradient(ellipse at 27% 35%, #b9d8ca 0%, #d5e7df 56%, transparent 79%),
-              radial-gradient(ellipse at 77% 51%, #c8e0d4 5%, #e2ede6 57%, transparent 76%);
-}
-.current-report::after {
-  inset: 0;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.52' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.7'/%3E%3C/svg%3E");
-  opacity: .16;
-  mix-blend-mode: multiply;
-  mask-image: radial-gradient(ellipse at center, black 33%, transparent 74%);
-}
-[data-pond-wash="flat"] .current-report::after { display: none; }
-.current-report .condition-icon { background: transparent; }
 .current-report .pond-report strong { font-size: clamp(1.55rem, 6vw, 2.1rem); }
+.report-estimate { display: block; font-size: .875rem; margin-top: 4px; }
+.detail-section #busyness-key-label { font-size: .75rem; margin: 12px 0 6px; }
+.busyness-key {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  font-size: .75rem;
+}
+.busyness-key dt { font-weight: 650; }
+.busyness-key dd { margin: 2px 0 0; color: var(--muted); }
 
 /* Account screens open with a quiet shoreline study. */
 .account-page { padding: 9px 24px 28px; max-width: 440px; margin: auto; }
@@ -206,39 +188,12 @@ body { background: var(--paper); }
 .account-entry { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 14px 0 5px; }
 
 .account-switch .secondary { display: flex; margin-top: 6px; }
-.primary, .create {
-  background-image: linear-gradient(105deg, #ffffff0d, transparent 46%, #0d382f22);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.72' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23grain)' opacity='.13'/%3E%3C/svg%3E"), linear-gradient(105deg, #ffffff0d, transparent 46%, #0d382f22);
-  background-blend-mode: soft-light, normal;
-}
-.secondary, .filter:not(.active) {
-  background-image: radial-gradient(ellipse at 12% 100%, #c0dacb35, transparent 76%);
-}
-
-/* Translucent paper over the pond palette. */
-.app-shell {
-  background: radial-gradient(ellipse at 100% 35%, #d6e8dc 0%, transparent 55%),
-              radial-gradient(ellipse at 0 85%, #e2eae0 0%, transparent 52%),
-              var(--paper);
-}
-.app-header, .bottom-nav, #action-dock {
-  background: rgb(253 253 248 / 86%);
-  backdrop-filter: blur(16px) saturate(120%);
-}
+.app-header, .bottom-nav, #action-dock { background: var(--surface); }
 .explore-list:not(:has(.empty)), .facts, .profile-card, .account-identity {
-  background: linear-gradient(145deg, rgb(255 255 250 / 95%), rgb(250 253 249 / 75%));
-  box-shadow: inset 0 1px 0 #fff, 0 3px 12px #2037320a;
-}
-.pond-strip {
-  background: linear-gradient(110deg, #d5e7df, #eaf1e9);
-  box-shadow: inset 0 1px 0 #fff9;
+  background: var(--surface);
 }
 .profile-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .profile-heading .secondary { width: auto; min-height: 44px; white-space: nowrap; }
-@media (prefers-reduced-transparency: reduce) {
-  .app-header, .bottom-nav, #action-dock { background: var(--surface); backdrop-filter: none; }
-  .explore-list:not(:has(.empty)), .facts, .profile-card, .account-identity { background: var(--surface); }
-}
 
 /* Center the phone on desktop and keep it full-screen on narrow displays. */
 @media (min-width: 481px) {

@@ -2,6 +2,11 @@ const paths={walk:'<path d="m7 21 3-7 3 3 1 5m-4-8 1-6 4 4 4 1M7 9l4-2"/><circle
 const icon=n=>`<svg viewBox="0 0 24 24" aria-hidden="true">${paths[n]||paths.walk}</svg>`;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const categories=['All','Walks','Runs','Cleanups','Nature','History','Other'];
+const busynessRanges = {
+  Quiet: '0–8',
+  Moderate: '9–15',
+  Busy: '16+',
+};
 let profile={username:'pondvisitor',avatar:'initials'};
 const seed=[{id:'sunset',type:'Walk',tags:['Walks'],title:'Sunset pond walk',date:'2026-11-19',time:'16:30',duration:'30 minutes',host:'pondpal',initials:'PP',meeting:'Duck Pond gazebo',instruction:'Meet beside the gazebo entrance, on the pond-facing side.',going:6,tag:'Come on your own',description:'A relaxed loop with a quick hello at the gazebo. Come on your own; no need to keep a conversation going the whole way.'}, {id:'run',type:'Run',tags:['Runs'],title:'Morning pond run',date:'2026-11-20',time:'08:00',duration:'25 minutes',distance:'2 miles',host:'morningmiles',initials:'MM',meeting:'Duck Pond bridge',instruction:'Meet at the end of the bridge nearest Duck Pond Drive.',going:4,tag:'10–11 min/mile · conversational pace',description:'A short warm-up, then two miles at the listed pace. We plan to finish together. Bring water and arrive ready to start.'}, {id:'birds',type:'Nature',tags:['Walks','Nature'],title:'Beginner bird walk',date:'2026-11-21',time:'09:00',duration:'45 minutes',host:'pondwatcher',initials:'PW',meeting:'Duck Pond gazebo',instruction:'Meet beside the gazebo entrance, on the pond-facing side.',going:8,tag:'Beginners welcome',description:'A slow walk to look and listen for birds. No experience or binoculars needed. Bring binoculars if you have them.'}, {id:'cleanup',type:'Cleanup',tags:['Cleanups'],title:'Saturday pond cleanup',date:'2026-11-21',time:'10:00',duration:'1 hour',host:'pondneighbors',initials:'PN',meeting:'Duck Pond gazebo',instruction:'Meet beside the gazebo entrance. Look for the cleanup supplies.',going:5,tag:'Supplies provided',description:'Help collect litter along the pond paths. We’ll explain the tasks and share supplies before starting. Wear closed-toe shoes.'}, {id:'history',type:'History',tags:['Walks','History'],title:'Stories around the pond',date:'2026-11-22',time:'14:00',duration:'40 minutes',host:'localstories',initials:'LS',meeting:'Duck Pond gazebo',instruction:'Meet beside the gazebo entrance, on the pond-facing side.',going:3,tag:'Local history walk',description:'A short walk with stops to share stories about the pond and its surroundings. Curious newcomers are welcome; no preparation needed.'}];
 seed.push({id:'soccer',type:'Other',tags:['Other'],title:'Casual soccer near Duck Pond',date:'2026-11-19',time:'17:30',duration:'45 minutes',host:'pondkickabout',initials:'PK',meeting:'Duck Pond gazebo',instruction:'Meet at the gazebo before walking to the field together.',going:4,tag:'All skill levels welcome',description:'A casual pickup game. Bring water and shoes you can run in.'});
@@ -61,13 +66,40 @@ function pond(){
  resetDock();
  main.innerHTML=`<div class="page-heading"><h1>Pond Info</h1></div><div class="details">
  <section class="detail-section current-report"><div class="report-heading"><h2>Recent report</h2><span class="subtle-pill">Anonymous</span></div>
- <div class="pond-report"><span class="condition-icon" aria-hidden="true">${icon('person')}</span><div><strong>${recent?esc(reportLevel):'No recent reports'}</strong><small>${recent?'1 report · '+esc(reportAge):'No report in the last 30 min'}</small></div></div>
+ <div class="pond-report"><span class="condition-icon" aria-hidden="true">${icon('person')}</span><div><strong>${recent?esc(reportLevel):'No recent reports'}</strong>${recent?`<span class="report-estimate">Estimated ${busynessRanges[reportLevel]} people visible</span>`:''}<small>${recent?'1 report · '+esc(reportAge):'No report in the last 30 min'}</small></div></div>
  <a class="primary" href="#report">Report busyness</a></section>
  <section class="detail-section"><div class="report-heading"><h2>Typical by time of day</h2><span class="subtle-pill">Historical</span></div>
- <div class="bars" role="img" aria-label="Illustrative typical busyness: 8 am quiet, noon moderate, 3 pm moderate, 5 pm busy, 8 pm moderate">${[['8 am',25,'Quiet'],['Noon',58,'Moderate'],['3 pm',58,'Moderate'],['5 pm',90,'Busy'],['8 pm',58,'Moderate']].map(([t,h,l])=>`<div class="bar ${h===90?'peak':''}"><span class="bar-value">${l}</span><div style="height:${h}%"></div><span>${t}</span></div>`).join('')}</div></section>
+ <div class="bars" role="img" aria-label="Illustrative typical busyness: 8 am quiet, noon moderate, 3 pm moderate, 5 pm busy, 8 pm moderate">${[['8 am',25,'Quiet'],['Noon',58,'Moderate'],['3 pm',58,'Moderate'],['5 pm',90,'Busy'],['8 pm',58,'Moderate']].map(([t,h,l])=>`<div class="bar ${h===90?'peak':''}"><span class="bar-value">${l}</span><div style="height:${h}%"></div><span>${t}</span></div>`).join('')}</div>
+ <p id="busyness-key-label" class="small-note">Approximate number of people visible around the pond</p>
+ <dl class="busyness-key" aria-labelledby="busyness-key-label">
+ ${Object.entries(busynessRanges).map(([level, range]) => `<div><dt>${level}</dt><dd>${range} people</dd></div>`).join('')}
+ </dl></section>
  <details class="about-reports"><summary>About these reports</summary><p>Anonymous reports expire after 30 minutes. Typical patterns describe past conditions, not what is happening now. No individual locations are shown.</p><p class="small-note">Prototype: report ages and chart values are simulated.</p></details></div>`;
 }
-function report(){resetDock();main.innerHTML=`<div class="page-heading">${backLink('Pond Info','#pond')}<h1>How busy is the pond?</h1></div><form class="form" id="report-form"><fieldset class="report-choices"><legend class="sr-only">Current busyness</legend>${[['Quiet','Plenty of space'],['Moderate','Some people around'],['Busy','Lots of people around']].map(([t,h])=>`<label class="report-choice"><input type="radio" name="level" value="${t}" required><span><strong>${t}</strong><small>${h}</small></span></label>`).join('')}</fieldset><p class="small-note">Anonymous · Expires in 30 min</p><button class="primary" type="submit">Submit report</button></form>`;document.getElementById('report-form').onsubmit=e=>{e.preventDefault();reportLevel=new FormData(e.target).get('level');reportAge='Just now';recent=true;location.hash='pond';toast('Report submitted')}}
+function report() {
+  resetDock();
+  main.innerHTML = `<div class="page-heading">${backLink('Pond Info', '#pond')}<h1>How busy is the pond?</h1></div>
+    <form class="form" id="report-form">
+      <p class="small-note" id="report-hint">Estimate how many people you can see around the pond.</p>
+      <fieldset class="report-choices" aria-describedby="report-hint">
+        <legend class="sr-only">Current busyness</legend>
+        ${Object.entries(busynessRanges).map(([level, range]) => `<label class="report-choice">
+          <input type="radio" name="level" value="${level}" required>
+          <span><strong>${level}</strong><small>${range} people visible</small></span>
+        </label>`).join('')}
+      </fieldset>
+      <p class="small-note">Anonymous · Expires in 30 min</p>
+      <button class="primary" type="submit">Submit report</button>
+    </form>`;
+  document.getElementById('report-form').onsubmit = event => {
+    event.preventDefault();
+    reportLevel = new FormData(event.target).get('level');
+    reportAge = 'Just now';
+    recent = true;
+    location.hash = 'pond';
+    toast('Report submitted');
+  };
+}
 function create(){
  resetDock();const d={type:'Walk',date:'2026-11-21',time:'10:00',meeting:'Duck Pond gazebo',...draft};
  main.innerHTML=`<div class="page-heading">${backLink()}<h1>Create activity</h1></div><form class="form" id="create-form">
