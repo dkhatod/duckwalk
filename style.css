@@ -255,3 +255,9 @@ body { background: var(--paper); }
   font: inherit;
   font-weight: 600;
 }
+
+/* Keep host actions distinct and usable on narrow phones. */
+.host-actions { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; }
+.host-actions > span { grid-column: 1 / -1; }
+.host-actions .secondary { width: 100%; min-width: 0; }
+.host-actions .cancel-link { min-height: 44px; padding: 8px; white-space: nowrap; }
